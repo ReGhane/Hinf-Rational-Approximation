@@ -1,0 +1,103 @@
+Scalar H-infinity rational approximation | Lean verification
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib v4.24.0
+Build from source. No project oleans imported from a prior build.
+2026-12-20 17:58:57 UTC
+
+$ lean -j4 -DwarningAsError=true -o HinfEquivalence.olean HinfEquivalence.lean
+exit 0
+
+$ lean -j4 -DwarningAsError=true -o HinfQuantitative.olean HinfQuantitative.lean
+exit 0
+
+$ lean -j4 -DwarningAsError=true -o HinfInteger.olean HinfInteger.lean
+exit 0
+
+$ lean -j4 -DwarningAsError=true -o HinfTransfer.olean HinfTransfer.lean
+exit 0
+
+$ lean -j4 -DwarningAsError=true Audit.lean
+Hinf.verified_reduction {m : ℕ} (hm : 1 ≤ m) (a : Fin m → ℕ) (ha : ∀ (i : Fin m), 1 ≤ a i) :
+  have L := inputLength a;
+  have ε := ↑(dyadic (precision a));
+  have G := interpret (emit a);
+  precision a ≤ 1200 * L ^ 4 ∧
+    valueBits a ≤ 3600 * L ^ 4 + 3 ∧
+      0 < ε ∧
+        (∀ (i : Fin (16 * m + 24 + 1)),
+            (emit a i).1.natAbs.size ≤ 2 * (2000000 * L ^ 5) + 1 ∧
+              (emit a i).2.natAbs.size ≤ 2 * (2000000 * L ^ 5) + 1) ∧
+          ∑ ij, ((preparedSample a ij.1).ops + 2 * (3 * roundingBits a + 1)) ≤ 500000 * L ^ 5 ∧
+            (assemble a).2 = 18 * (16 * m + 24) * (16 * m + 24 + 3) ∧
+              Target (16 * m + 24) G ∧
+                (ProductPartition a ↔ Fits m G) ∧
+                  (ProductPartition a ↔ StrictFit m ε G) ∧
+                    ∀ (e : Bool),
+                      (ProductPartition a → optimum m e G ≤ 1 - ε ^ 3 / 2) ∧
+                        (¬ProductPartition a → 1 ≤ optimum m e G) ∧ (ProductPartition a ↔ optimum m e G < 1)
+'Hinf.verified_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Hinf.full_reduction {m : ℕ} (hm : 1 ≤ m) (a : Fin m → ℕ) (ha : ∀ (i : Fin m), 1 ≤ a i) :
+  have k := precision a;
+  have ε := ↑(dyadic k);
+  have G := instanceFunction a;
+  k ≤ 1200 * inputLength a ^ 4 ∧
+    0 < ε ∧
+      CoeffEncoding (2000000 * inputLength a ^ 5) (numerator a) (denominator a) ∧
+        (numerator a).natDegree ≤ 16 * m + 24 ∧
+          (denominator a).natDegree = 16 * m + 24 ∧
+            IsCoprime (numerator a) (denominator a) ∧
+              (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z (denominator a) ≠ 0) ∧
+                Target (16 * m + 24) G ∧
+                  (ProductPartition a ↔ Fits m G) ∧
+                    (ProductPartition a ↔ StrictFit m ε G) ∧
+                      ∀ (exactDegree : Bool),
+                        (ProductPartition a → optimum m exactDegree G ≤ 1 - ε ^ 3 / 2) ∧
+                          (¬ProductPartition a → 1 ≤ optimum m exactDegree G) ∧
+                            (ProductPartition a ↔ optimum m exactDegree G < 1)
+Hinf.read_approximate_value {m : ℕ} (hm : 1 ≤ m) (a : Fin m → ℕ) (ha : ∀ (i : Fin m), 1 ≤ a i) (e : Bool) (v : ℝ)
+  (hv : |v - optimum m e (instanceFunction a)| ≤ ↑(dyadic (precision a)) ^ 3 / 8) :
+  ProductPartition a ↔ v < 1 - ↑(dyadic (precision a)) ^ 3 / 4
+Hinf.equal_degree {n : ℕ} {G : ℂ → ℂ} (hG : Target n G) :
+  ∃ P Q,
+    RatCoeffs P ∧
+      RatCoeffs Q ∧
+        P.natDegree ≤ n ∧
+          Q.natDegree = n ∧
+            IsCoprime P Q ∧
+              (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z Q ≠ 0) ∧
+                ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ = 0
+'Hinf.finite_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.exact_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.output_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.full_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.read_approximate_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.equal_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Hinf.value_transfer {m : ℕ} (hm : 1 ≤ m) (a : Fin m → ℕ) (ha : ∀ (i : Fin m), 1 ≤ a i) (e : Bool) (v : ℚ)
+  (hv : |↑v - optimum m e (interpret (emit a))| ≤ ↑(dyadic (valueBits a))) :
+  ProductPartition a ↔ v < 1 - dyadic (precision a) ^ 3 / 4
+Hinf.decision_transfer {m : ℕ} (hm : 1 ≤ m) (decider : Hinf.Dense (16 * m + 24) → Bool)
+  (correct :
+    ∀ (v : Hinf.Dense (16 * m + 24)), Target (16 * m + 24) (interpret v) → (decider v = true ↔ Fits m (interpret v)))
+  (a : Fin m → ℕ) (ha : ∀ (i : Fin m), 1 ≤ a i) : decider (emit a) = true ↔ ProductPartition a
+'Hinf.sampleData_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.rounded_weights_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.sample_and_bisection_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.assemble_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.assemble_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.emit_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.emit_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.valueBits_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.value_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hinf.decision_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+
+SHA-256 hashes
+7d72a99ca684c1cce824f396087080739726351d4972b204fa524babe4ab8eeb  Audit.lean
+f90d4d276d7961423b41eaff8c589f5e6fbe131e6454077251384bf8eff873a4  HinfEquivalence.lean
+acdcd532abe8777a9d3d95b5b146a8fa1df60e25acec31c0e7eeec8e63cb4bf4  HinfInteger.lean
+5bdf6bece6407d057703e87c6b28c4f63faf3fbfba923d35f47d0cb60df7996d  HinfQuantitative.lean
+23510e0fe4c13f121c878b13354918b0f52ed429f9797f0b9354dcb26f20357f  HinfTransfer.lean
+42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434  lean-toolchain
+bbdf9b5436ecc6a4d434f8c1c5c00e440492c166fc95821f1d511b281bf2e8a2  lakefile.toml
+e967807cd0b2e5f65501beafceda4ec49faa8f3ec0cd9d419117803d28e647a3  check.sh
+2026-12-20 18:06:32 UTC

@@ -1,0 +1,23 @@
+# Lean and Lake
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.c.o
+
+# LaTeX build products
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+*~
