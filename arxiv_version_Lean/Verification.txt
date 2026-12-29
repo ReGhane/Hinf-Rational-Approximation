@@ -1,0 +1,213 @@
+Scalar H-infinity rational approximation, simplified construction | Lean verification
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib v4.24.0 (f897ebcf72cd16f89ab4577d0c826cd14afaafc7), compiled from source
+Built in a new folder. No compiled project files were reused.
+2026-12-29 07:32:28 UTC
+
+SHA-256 of the sources
+c25412506a3fa046a5027b63c5264b7bae8217daf14b93c97bcc0acd7a9b87f3  HinfSimple.lean
+3951460a470867ffd48596f86b3f78d9fbe03522f254a68340027077c98cfe31  HinfSimple/Circle.lean
+8508e695f3663783e7b7c19cf23b27c0781810b89921eccbcb95fdd29b1cba14  HinfSimple/Construction.lean
+f0751881f5af9628262652ead2dffe5faad3694cf97fd8b575a6560cd0981d88  HinfSimple/Forward.lean
+7cf7b310bab9a071ce5489d42df586f39f1f7743bad207ea543770cd6edf0fdc  HinfSimple/Grid.lean
+e4fca8eae716057320b696ac02b620855df12e7ae2bd3d9005aa5dece004ec0b  HinfSimple/Instance.lean
+807c6a07b973f65507f22b0d276404d0870ddd355b43d389ba0d2f55307dd9c7  HinfSimple/Main.lean
+72272ad377937829bbd3997df769042265fa2097454b43a6cfc22acb838cac11  HinfSimple/Ones.lean
+7df702159c8870db6ac0ae6061cefb0562d23b57af491e59daf41431681cb4af  HinfSimple/Polynomials.lean
+33c5b2c2292ce30cb5a5d0e049cc851a561cd9500cef98685d2b31faf8c17d43  HinfSimple/Reverse.lean
+4c0cc3fb2d5b78af37900d50881ce3752d0894a08e46c4c86030e005d2a2ebaa  HinfSimple/Split.lean
+676b8c2150d3f6a39ade0a55a81b06a44f907bc3bd91960a1a6de074ce338597  HinfSimple/Target.lean
+925617fcc832d2e61593c02fcb9119294e308d9b39b90ac18a315751710b8feb  Audit.lean
+07bee1d4727c945732a51f5290e463a912d6ca13b12239dfadaf241962712328  lakefile.toml
+4451026d7b87e6423ebd3850a4fd5cc22e5381a71d801d5b164d138124913aa2  lake-manifest.json
+42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434  lean-toolchain
+
+$ lake build --wfail
+✔ [2019/2031] Built HinfSimple.Polynomials (3.8s)
+✔ [2020/2031] Built HinfSimple.Circle (5.3s)
+✔ [2021/2031] Built HinfSimple.Construction (6.3s)
+✔ [2022/2031] Built HinfSimple.Split (5.6s)
+✔ [2023/2031] Built HinfSimple.Ones (3.5s)
+✔ [2024/2031] Built HinfSimple.Grid (19s)
+✔ [2025/2031] Built HinfSimple.Forward (26s)
+✔ [2026/2031] Built HinfSimple.Reverse (34s)
+✔ [2027/2031] Built HinfSimple.Target (5.8s)
+✔ [2028/2031] Built HinfSimple.Instance (8.1s)
+✔ [2029/2031] Built HinfSimple.Main (8.0s)
+✔ [2030/2031] Built HinfSimple (1.7s)
+Build completed successfully (2031 jobs).
+exit 0
+
+$ lake env lean -DwarningAsError=true Audit.lean
+@verified_reduction : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ {a : Fin m → ℕ},
+      (∀ (i : Fin m), 2 ≤ a i) →
+        have ℓ := inputLength a;
+        have G := target a;
+        (∀ (i : Fin m), prim a i ≤ 4 * ℓ ^ 2) ∧
+          (∀ (n : ℕ), |(numerator a).coeff n| ≤ 2 ^ (3029 * ℓ ^ 4) ∧ |(denominator a).coeff n| ≤ 2 ^ (3029 * ℓ ^ 4)) ∧
+            Target (4 * m + 8) G ∧
+              ((numerator a).natDegree ≤ 4 * m + 7 ∧
+                  (denominator a).natDegree = 4 * m + 8 ∧
+                    IsCoprime (Polynomial.map (Int.castRingHom ℂ) (numerator a))
+                        (Polynomial.map (Int.castRingHom ℂ) (denominator a)) ∧
+                      IsCoprime (Polynomial.map (Int.castRingHom ℂ) (denominator a))
+                          (Polynomial.derivative (Polynomial.map (Int.castRingHom ℂ) (denominator a))) ∧
+                        ∀ (z : ℂ), ‖z‖ ≤ 1 → evalC (denominator a) z ≠ 0) ∧
+                (ProductPartition a ↔ Fits m G) ∧
+                  (∀ (exactDegree realCoeffs : Bool), ProductPartition a ↔ FitsVersion m exactDegree realCoeffs G) ∧
+                    (ProductPartition a ↔ FitsUnstable m G) ∧
+                      (ProductPartition a ↔ StrictFit m (1 - margin a) G) ∧
+                        0 < margin a ∧
+                          (1 / 2) ^ (84 * ℓ ^ 3) ≤ margin a / 4 ∧
+                            ∀ (exactDegree realCoeffs : Bool),
+                              (ProductPartition a → optimumVersion m exactDegree realCoeffs G ≤ 1 - margin a) ∧
+                                (¬ProductPartition a → 1 ≤ optimumVersion m exactDegree realCoeffs G)
+'HinfSimple.verified_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@strictFit_of_split : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ {a p : Fin m → ℕ},
+      (∀ (i : Fin m), 2 ≤ a i) →
+        GoodPrimes a p →
+          ∀ {cc dd : Grid m → ℂ},
+            Approx m (bb a p) cc dd →
+              ∀ {G : ℂ → ℂ},
+                (∀ (z : ℂ), ‖z‖ = 1 → G z = GG (eps m (bb a p)) cc dd z) →
+                  ProductPartition a → StrictFit m (1 - eps m (bb a p) ^ 3 / (2 * ↑(BB (bb a p)))) G
+'HinfSimple.strictFit_of_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@split_of_fits : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ {a p : Fin m → ℕ},
+      (∀ (i : Fin m), 2 ≤ a i) →
+        GoodPrimes a p →
+          ∀ {cc dd : Grid m → ℂ},
+            Approx m (bb a p) cc dd →
+              ∀ {G : ℂ → ℂ},
+                (∀ (z : ℂ), ‖z‖ = 1 → G z = GG (eps m (bb a p)) cc dd z) → FitsUnstable m G → ProductPartition a
+'HinfSimple.split_of_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@read_approximate_value : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ {a : Fin m → ℕ},
+      (∀ (i : Fin m), 2 ≤ a i) →
+        ∀ (e c : Bool) (v : ℝ),
+          |v - optimumVersion m e c (target a)| ≤ margin a / 4 → (ProductPartition a ↔ v < 1 - margin a / 2)
+'HinfSimple.read_approximate_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+@read_binary_places : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ {a : Fin m → ℕ},
+      (∀ (i : Fin m), 2 ≤ a i) →
+        ∀ (e c : Bool) {k : ℕ},
+          84 * inputLength a ^ 3 ≤ k →
+            ∀ (v : ℝ), |v - optimumVersion m e c (target a)| ≤ (1 / 2) ^ k → (ProductPartition a ↔ v < 1 - margin a / 2)
+'HinfSimple.read_binary_places' depends on axioms: [propext, Classical.choice, Quot.sound]
+optimumVersion_false : ∀ (m : ℕ) (e : Bool) (G : ℂ → ℂ), optimumVersion m e false G = optimum m e G
+'HinfSimple.optimumVersion_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+@decision_transfer : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ {a : Fin m → ℕ},
+      (∀ (i : Fin m), 2 ≤ a i) →
+        ∀ (decider : Polynomial ℤ → Polynomial ℤ → Bool),
+          (∀ (U V : Polynomial ℤ),
+              (Target (4 * m + 8) fun z => evalC U z / evalC V z) →
+                (decider U V = true ↔ Fits m fun z => evalC U z / evalC V z)) →
+            (decider (numerator a) (denominator a) = true ↔ ProductPartition a)
+'HinfSimple.decision_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@exists_reduced : ∀ {m : ℕ},
+  1 ≤ m →
+    ∀ (a : Fin m → ℕ),
+      (∀ (i : Fin m), 1 ≤ a i) →
+        ∃ n a',
+          1 ≤ n ∧
+            (∀ (i : Fin n), 2 ≤ a' i) ∧ (ProductPartition a ↔ ProductPartition a') ∧ inputLength a' ≤ inputLength a + 4
+'HinfSimple.exists_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+def HinfSimple.ProductPartition : {m : ℕ} → (Fin m → ℕ) → Prop :=
+fun {m} a => ∃ I, ∏ i ∈ I, a i = ∏ i ∈ Iᶜ, a i
+def HinfSimple.RatCoeffs : Polynomial ℂ → Prop :=
+fun P => ∀ (k : ℕ), ∃ x, P.coeff k = ↑x
+def HinfSimple.Target : ℕ → (ℂ → ℂ) → Prop :=
+fun N G =>
+  ∃ A B,
+    RatCoeffs A ∧
+      RatCoeffs B ∧
+        A.natDegree ≤ N ∧
+          B.natDegree = N ∧
+            IsCoprime A B ∧
+              (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z B ≠ 0) ∧
+                ∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z A / Polynomial.eval z B = G z
+def HinfSimple.Fits : ℕ → (ℂ → ℂ) → Prop :=
+fun m G =>
+  ∃ P Q,
+    P.natDegree ≤ m ∧
+      Q.natDegree ≤ m ∧
+        (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z Q ≠ 0) ∧
+          ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ ≤ 1
+def HinfSimple.FitsVersion : ℕ → Bool → Bool → (ℂ → ℂ) → Prop :=
+fun m exactDegree realCoeffs G =>
+  ∃ P Q,
+    P.natDegree ≤ m ∧
+      Q.natDegree ≤ m ∧
+        (exactDegree = true → IsCoprime P Q ∧ max P.natDegree Q.natDegree = m) ∧
+          (realCoeffs = true → ∀ (k : ℕ), (P.coeff k).im = 0 ∧ (Q.coeff k).im = 0) ∧
+            (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z Q ≠ 0) ∧
+              ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ ≤ 1
+def HinfSimple.FitsUnstable : ℕ → (ℂ → ℂ) → Prop :=
+fun m G =>
+  ∃ P Q,
+    P.natDegree ≤ m ∧
+      Q.natDegree ≤ m ∧
+        (∀ (z : ℂ), ‖z‖ = 1 → Polynomial.eval z Q ≠ 0) ∧
+          ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ ≤ 1
+def HinfSimple.StrictFit : ℕ → ℝ → (ℂ → ℂ) → Prop :=
+fun m r G =>
+  ∃ P Q,
+    RatCoeffs P ∧
+      RatCoeffs Q ∧
+        P.natDegree = m ∧
+          Q.natDegree ≤ m ∧
+            IsCoprime P Q ∧
+              (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z Q ≠ 0) ∧
+                ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ ≤ r
+def HinfSimple.feasibleBounds : ℕ → Bool → (ℂ → ℂ) → Set ℝ :=
+fun m exactDegree G =>
+  {r |
+    0 ≤ r ∧
+      ∃ P Q,
+        P.natDegree ≤ m ∧
+          Q.natDegree ≤ m ∧
+            (exactDegree = true → IsCoprime P Q ∧ max P.natDegree Q.natDegree = m) ∧
+              (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z Q ≠ 0) ∧
+                ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ ≤ r}
+def HinfSimple.optimum : ℕ → Bool → (ℂ → ℂ) → ℝ :=
+fun m exactDegree G => sInf (feasibleBounds m exactDegree G)
+def HinfSimple.boundsVersion : ℕ → Bool → Bool → (ℂ → ℂ) → Set ℝ :=
+fun m exactDegree realCoeffs G =>
+  {r |
+    0 ≤ r ∧
+      ∃ P Q,
+        P.natDegree ≤ m ∧
+          Q.natDegree ≤ m ∧
+            (exactDegree = true → IsCoprime P Q ∧ max P.natDegree Q.natDegree = m) ∧
+              (realCoeffs = true → ∀ (k : ℕ), (P.coeff k).im = 0 ∧ (Q.coeff k).im = 0) ∧
+                (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z Q ≠ 0) ∧
+                  ∀ (z : ℂ), ‖z‖ = 1 → ‖G z - Polynomial.eval z P / Polynomial.eval z Q‖ ≤ r}
+def HinfSimple.optimumVersion : ℕ → Bool → Bool → (ℂ → ℂ) → ℝ :=
+fun m exactDegree realCoeffs G => sInf (boundsVersion m exactDegree realCoeffs G)
+def HinfSimple.inputLength : {m : ℕ} → (Fin m → ℕ) → ℕ :=
+fun {m} a => 2 + m + ∑ i, (a i).size
+def HinfSimple.margin : {m : ℕ} → (Fin m → ℕ) → ℝ :=
+fun {m} a => eps m (ints a) ^ 3 / (2 * ↑(BB (ints a)))
+exit 0
+
+Replay of all proofs with lean4checker v4.24.0 (da26eb05e9959402afcb9bd6dfe5dc4f700f70d6)
+HinfSimple.Circle: exit 0
+HinfSimple.Construction: exit 0
+HinfSimple.Forward: exit 0
+HinfSimple.Grid: exit 0
+HinfSimple.Instance: exit 0
+HinfSimple.Main: exit 0
+HinfSimple.Ones: exit 0
+HinfSimple.Polynomials: exit 0
+HinfSimple.Reverse: exit 0
+HinfSimple.Split: exit 0
+HinfSimple.Target: exit 0
